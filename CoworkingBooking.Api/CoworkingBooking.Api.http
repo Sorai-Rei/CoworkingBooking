@@ -1,0 +1,11 @@
+@CoworkingBooking.Api_HostAddress = http://localhost:5121
+
+GET {{CoworkingBooking.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CoworkingBooking.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
