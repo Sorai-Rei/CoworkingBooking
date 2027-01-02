@@ -145,6 +145,20 @@ public class BookingServiceTests : IDisposable
         Assert.Null(booking);
     }
 
+    [Fact]
+    public async Task CreateAsync_NinetyMinutes_CalculatesTotalPrice()
+    {
+        var request = Request(10, 12) with
+        {
+            End = new DateTime(2027, 2, 1, 11, 30, 0, DateTimeKind.Utc),
+            SpaceId = 2
+        };
+
+        var result = await _service.CreateAsync(request);
+
+        Assert.Equal(67.5m, result.Booking?.TotalPrice);
+    }
+
     [Theory]
     [InlineData(11, 13, true)]
     [InlineData(12, 13, false)]

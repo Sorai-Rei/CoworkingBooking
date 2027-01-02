@@ -51,12 +51,16 @@ public class BookingService(AppDbContext db, TimeProvider clock) : IBookingServi
             return new BookingResult(null, new BookingError(BookingErrorType.Conflict, "This space is already booked for the selected time."));
         }
 
+        var hours = (decimal)(endUtc - startUtc).TotalHours;
+        var totalPrice = Math.Round(hours * space.PricePerHour, 2);
+
         var booking = new Booking
         {
             Start = startUtc,
             End = endUtc,
             UserId = request.UserId,
-            SpaceId = request.SpaceId
+            SpaceId = request.SpaceId,
+            TotalPrice = totalPrice
         };
 
         db.Bookings.Add(booking);
@@ -70,7 +74,8 @@ public class BookingService(AppDbContext db, TimeProvider clock) : IBookingServi
             SpaceType: space.Type,
             SpaceName: space.Name,
             Start: startUtc,
-            End: endUtc
+            End: endUtc,
+            TotalPrice: booking.TotalPrice
         );
 
 
@@ -89,7 +94,8 @@ public class BookingService(AppDbContext db, TimeProvider clock) : IBookingServi
                 b.Space!.Type,
                 b.Space!.Name,
                 b.Start,
-                b.End))
+                b.End,
+                b.TotalPrice))
             .FirstOrDefaultAsync();
     }
 }

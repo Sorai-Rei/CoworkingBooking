@@ -9,4 +9,5 @@ public class Booking
     public User? User { get; set; }
     public DateTime Start { get; set; }
     public DateTime End { get; set; }
+    public decimal TotalPrice { get; set; }
 }

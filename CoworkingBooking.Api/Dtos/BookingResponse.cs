@@ -9,6 +9,7 @@ public record BookingResponse(
     SpaceType SpaceType,
     string SpaceName,
     DateTime Start,
-    DateTime End
+    DateTime End,
+    decimal TotalPrice
 );
 
