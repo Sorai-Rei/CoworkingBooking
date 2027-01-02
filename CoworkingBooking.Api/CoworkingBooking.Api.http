@@ -49,4 +49,6 @@ GET {{host}}/api/bookings/1
 
 ### 6. Nieistniejąca rezerwacja (oczekiwane 404)
 GET {{host}}/api/bookings/999
+###
 
+GET  {{host}}/api/spaces

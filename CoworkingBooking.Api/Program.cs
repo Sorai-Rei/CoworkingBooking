@@ -2,17 +2,16 @@ using CoworkingBooking.Api.Models;
 using CoworkingBooking.Api.Data;
 using CoworkingBooking.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi();
@@ -35,12 +34,14 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
     return Results.BadRequest("Time of start cannot be in the past.");
   }
 
-  if (await db.Spaces.FindAsync(request.SpaceId) == null)
+  var space = await db.Spaces.FindAsync(request.SpaceId);
+  if (space == null)
   {
     return Results.NotFound("Space with this ID does not exist.");
   }
 
-  if (await db.Users.FindAsync(request.UserId) == null)
+  var user = await db.Users.FindAsync(request.UserId);
+  if (user == null)
   {
     return Results.NotFound("User with this ID does not exist.");
   }
@@ -49,18 +50,43 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
   {
     Start = request.Start,
     End = request.End,
-    UserId = request.UserId,
+    UserId  = request.UserId,
     SpaceId = request.SpaceId
   };
+
   db.Bookings.Add(booking);
   await db.SaveChangesAsync();
 
-  return Results.Created($"/api/bookings/{booking.Id}", booking);
+  var response = new BookingResponse(
+    Id:        booking.Id,
+    UserId:    user.Id,
+    UserName:  user.Name,
+    SpaceId:   space.Id,
+    SpaceType: space.Type,
+    SpaceName: space.Name,
+    Start:     request.Start,
+    End:       request.End
+  );
+
+
+  return Results.Created($"/api/bookings/{booking.Id}", response);
 });
 
 app.MapGet("/api/bookings/{id}", async (int id, AppDbContext db) =>
 {
-  var booking = await db.Bookings.FindAsync(id);
+  var booking = await db.Bookings
+    .Where(b => b.Id == id)
+    .Select(b => new BookingResponse(
+      b.Id,
+      b.UserId,
+      b.User!.Name,
+      b.SpaceId,
+      b.Space!.Type,
+      b.Space!.Name,
+      b.Start,
+      b.End
+    ))
+    .FirstOrDefaultAsync();
 
   if (booking == null)
   {
