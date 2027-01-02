@@ -14,7 +14,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-  app.MapOpenApi();
+    app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
@@ -23,92 +23,96 @@ app.MapGet("/api/spaces", async (AppDbContext db) => await db.Spaces.ToListAsync
 
 app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext db) =>
 {
-  //TODO Validacja inputu(sprawdzenie czy klient podal start i end)
-  if (request.Start.Kind == DateTimeKind.Unspecified || request.End.Kind == DateTimeKind.Unspecified)
-  {
-    return Results.BadRequest("Start and End must include a time zone, e.g. 2027-02-01T10:00:00Z.");
-  }
+    if (request.Start == default || request.End == default)
+    {
+        return Results.BadRequest("Start and End are required.");
+    }
 
-  var startUtc = request.Start.ToUniversalTime();
-  var endUtc = request.End.ToUniversalTime();
+    if (request.Start.Kind == DateTimeKind.Unspecified || request.End.Kind == DateTimeKind.Unspecified)
+    {
+        return Results.BadRequest("Start and End must include a time zone, e.g. 2027-02-01T10:00:00Z.");
+    }
 
-  if (endUtc <= startUtc)
-  {
-    return Results.BadRequest("Date of end must be after start.");
-  }
+    var startUtc = request.Start.ToUniversalTime();
+    var endUtc = request.End.ToUniversalTime();
 
-  if (startUtc < DateTime.UtcNow)
-  {
-    return Results.BadRequest("Time of start cannot be in the past.");
-  }
+    if (endUtc <= startUtc)
+    {
+        return Results.BadRequest("Date of end must be after start.");
+    }
 
-  var space = await db.Spaces.FindAsync(request.SpaceId);
-  if (space == null)
-  {
-    return Results.NotFound("Space with this ID does not exist.");
-  }
+    if (startUtc < DateTime.UtcNow)
+    {
+        return Results.BadRequest("Time of start cannot be in the past.");
+    }
 
-  var user = await db.Users.FindAsync(request.UserId);
-  if (user == null)
-  {
-    return Results.NotFound("User with this ID does not exist.");
-  }
+    var space = await db.Spaces.FindAsync(request.SpaceId);
+    if (space == null)
+    {
+        return Results.NotFound("Space with this ID does not exist.");
+    }
 
-  var hasCollision = await db.Bookings.AnyAsync(b => b.SpaceId == request.SpaceId && !(endUtc <= b.Start || startUtc >= b.End));
+    var user = await db.Users.FindAsync(request.UserId);
+    if (user == null)
+    {
+        return Results.NotFound("User with this ID does not exist.");
+    }
 
-  if (hasCollision)
-  {
-    return Results.Conflict("Two bookings should not overlap");
-  }
+    var hasCollision = await db.Bookings.AnyAsync(b => b.SpaceId == request.SpaceId && !(endUtc <= b.Start || startUtc >= b.End));
 
-  var booking = new Booking
-  {
-    Start = startUtc,
-    End = endUtc,
-    UserId = request.UserId,
-    SpaceId = request.SpaceId
-  };
+    if (hasCollision)
+    {
+        return Results.Conflict("This space is already booked for the selected time.");
+    }
 
-  db.Bookings.Add(booking);
-  await db.SaveChangesAsync();
+    var booking = new Booking
+    {
+        Start = startUtc,
+        End = endUtc,
+        UserId = request.UserId,
+        SpaceId = request.SpaceId
+    };
 
-  var response = new BookingResponse(
-    Id: booking.Id,
-    UserId: user.Id,
-    UserName: user.Name,
-    SpaceId: space.Id,
-    SpaceType: space.Type,
-    SpaceName: space.Name,
-    Start: startUtc,
-    End: endUtc
-  );
+    db.Bookings.Add(booking);
+    await db.SaveChangesAsync();
+
+    var response = new BookingResponse(
+      Id: booking.Id,
+      UserId: user.Id,
+      UserName: user.Name,
+      SpaceId: space.Id,
+      SpaceType: space.Type,
+      SpaceName: space.Name,
+      Start: startUtc,
+      End: endUtc
+    );
 
 
-  return Results.Created($"/api/bookings/{booking.Id}", response);
+    return Results.Created($"/api/bookings/{booking.Id}", response);
 });
 
-app.MapGet("/api/bookings/{id}", async (int id, AppDbContext db) =>
+app.MapGet("/api/bookings/{id:int}", async (int id, AppDbContext db) =>
 {
-  var booking = await db.Bookings
-    .Where(b => b.Id == id)
-    .Select(b => new BookingResponse(
-      b.Id,
-      b.UserId,
-      b.User!.Name,
-      b.SpaceId,
-      b.Space!.Type,
-      b.Space!.Name,
-      b.Start,
-      b.End
-    ))
-    .FirstOrDefaultAsync();
+    var booking = await db.Bookings
+      .Where(b => b.Id == id)
+      .Select(b => new BookingResponse(
+        b.Id,
+        b.UserId,
+        b.User!.Name,
+        b.SpaceId,
+        b.Space!.Type,
+        b.Space!.Name,
+        b.Start,
+        b.End
+      ))
+      .FirstOrDefaultAsync();
 
-  if (booking == null)
-  {
-    return Results.NotFound("Booking with this ID does not exist.");
-  }
+    if (booking == null)
+    {
+        return Results.NotFound("Booking with this ID does not exist.");
+    }
 
-  return Results.Ok(booking);
+    return Results.Ok(booking);
 
 });
 
