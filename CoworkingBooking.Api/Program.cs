@@ -23,13 +23,21 @@ app.MapGet("/api/spaces", async (AppDbContext db) => await db.Spaces.ToListAsync
 
 app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext db) =>
 {
-  if (request.End <= request.Start)
+  //TODO Validacja inputu(sprawdzenie czy klient podal start i end)
+  if(request.Start.Kind == DateTimeKind.Unspecified || request.End.Kind == DateTimeKind.Unspecified)
+  {
+    return Results.BadRequest("Start and End must include a time zone, e.g. 2027-02-01T10:00:00Z.");
+  }
+
+  var startUtc = request.Start.ToUniversalTime();
+  var endUtc = request.End.ToUniversalTime();
+
+  if (endUtc <= startUtc)
   {
     return Results.BadRequest("Date of end must be after start.");
   }
-  //TODO: request.Start needs to be changed to utc always
-  //also need to add logic what if somebody dont add time format
-  if (request.Start < DateTime.UtcNow)
+  
+  if (startUtc < DateTime.UtcNow)
   {
     return Results.BadRequest("Time of start cannot be in the past.");
   }
@@ -48,8 +56,8 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
 
   var booking = new Booking
   {
-    Start = request.Start,
-    End = request.End,
+    Start = startUtc,
+    End = endUtc,
     UserId  = request.UserId,
     SpaceId = request.SpaceId
   };
@@ -64,8 +72,8 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
     SpaceId:   space.Id,
     SpaceType: space.Type,
     SpaceName: space.Name,
-    Start:     request.Start,
-    End:       request.End
+    Start:     startUtc,
+    End:       endUtc
   );
 
 
