@@ -2,7 +2,6 @@ using CoworkingBooking.Api.Models;
 using CoworkingBooking.Api.Data;
 using CoworkingBooking.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +56,19 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
   await db.SaveChangesAsync();
 
   return Results.Created($"/api/bookings/{booking.Id}", booking);
+});
+
+app.MapGet("/api/bookings/{id}", async (int id, AppDbContext db) =>
+{
+  var booking = await db.Bookings.FindAsync(id);
+
+  if (booking == null)
+  {
+    return Results.NotFound("Booking with this ID does not exist.");
+  }
+
+  return Results.Ok(booking);
+
 });
 
 app.Run();

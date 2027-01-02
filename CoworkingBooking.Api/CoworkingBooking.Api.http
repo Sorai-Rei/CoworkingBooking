@@ -43,3 +43,10 @@ Content-Type: application/json
   "spaceId": 999,
   "userId": 1
 }
+
+### 5. Pobierz istniejącą rezerwację (oczekiwane 200)
+GET {{host}}/api/bookings/1
+
+### 6. Nieistniejąca rezerwacja (oczekiwane 404)
+GET {{host}}/api/bookings/999
+
