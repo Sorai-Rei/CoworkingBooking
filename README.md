@@ -4,7 +4,7 @@
 
 REST API for booking desks and meeting rooms in a coworking space.
 
-![Scalar](docs/Scalar.png)
+![Scalar](docs/scalar.png)
 
 ## Tech stack
 C#, .NET 11, ASP.NET Core Minimal API, Entity Framework Core, SQLite, xUnit, Scalar
