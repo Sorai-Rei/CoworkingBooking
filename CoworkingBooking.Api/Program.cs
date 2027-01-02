@@ -1,10 +1,13 @@
 using CoworkingBooking.Api.Models;
+using CoworkingBooking.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();
 
@@ -16,12 +19,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var spaces = new List<Space>
-{
-  new() {Id = 1, Name = "Desk A1", Type = SpaceType.Desk, Capacity = 1, PricePerHour = 10},
-  new() {Id = 2, Name = "Room A1", Type = SpaceType.MeetingRoom, Capacity = 5, PricePerHour = 45}  
-};
-
-app.MapGet("/api/spaces", () => spaces);
+app.MapGet("/api/spaces", async (AppDbContext db) => await db.Spaces.ToListAsync());
 
 app.Run();
