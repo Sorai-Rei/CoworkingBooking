@@ -71,3 +71,69 @@ Content-Type: application/json
   "spaceId": 1,
   "userId": 1
 }
+
+### 9. Rezerwacja bazowa, 10:00-12:00, przestrzeń 1 (oczekiwane 201)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T10:00:00Z",
+  "end": "2027-04-01T12:00:00Z",
+  "spaceId": 1,
+  "userId": 1
+}
+
+### 10. Ten sam termin co bazowa (oczekiwane 409)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T10:00:00Z",
+  "end": "2027-04-01T12:00:00Z",
+  "spaceId": 1,
+  "userId": 1
+}
+
+### 11. Termin stykający się, zaczyna się gdy bazowa się kończy (oczekiwane 201)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T12:00:00Z",
+  "end": "2027-04-01T13:00:00Z",
+  "spaceId": 1,
+  "userId": 1
+}
+
+### 12. Termin częściowo nachodzący na bazową (oczekiwane 409)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T09:00:00Z",
+  "end": "2027-04-01T11:00:00Z",
+  "spaceId": 1,
+  "userId": 1
+}
+
+### 13. Ta sama godzina, inna przestrzeń (oczekiwane 201)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T10:00:00Z",
+  "end": "2027-04-01T12:00:00Z",
+  "spaceId": 2,
+  "userId": 1
+}
+
+### 14. Nieistniejący użytkownik na zajęty termin (oczekiwane 404)
+POST {{host}}/api/bookings
+Content-Type: application/json
+
+{
+  "start": "2027-04-01T10:00:00Z",
+  "end": "2027-04-01T12:00:00Z",
+  "spaceId": 1,
+  "userId": 999
+}

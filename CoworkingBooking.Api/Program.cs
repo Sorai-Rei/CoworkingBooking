@@ -24,7 +24,7 @@ app.MapGet("/api/spaces", async (AppDbContext db) => await db.Spaces.ToListAsync
 app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext db) =>
 {
   //TODO Validacja inputu(sprawdzenie czy klient podal start i end)
-  if(request.Start.Kind == DateTimeKind.Unspecified || request.End.Kind == DateTimeKind.Unspecified)
+  if (request.Start.Kind == DateTimeKind.Unspecified || request.End.Kind == DateTimeKind.Unspecified)
   {
     return Results.BadRequest("Start and End must include a time zone, e.g. 2027-02-01T10:00:00Z.");
   }
@@ -36,7 +36,7 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
   {
     return Results.BadRequest("Date of end must be after start.");
   }
-  
+
   if (startUtc < DateTime.UtcNow)
   {
     return Results.BadRequest("Time of start cannot be in the past.");
@@ -54,11 +54,18 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
     return Results.NotFound("User with this ID does not exist.");
   }
 
+  var hasCollision = await db.Bookings.AnyAsync(b => b.SpaceId == request.SpaceId && !(endUtc <= b.Start || startUtc >= b.End));
+
+  if (hasCollision)
+  {
+    return Results.Conflict("Two bookings should not overlap");
+  }
+
   var booking = new Booking
   {
     Start = startUtc,
     End = endUtc,
-    UserId  = request.UserId,
+    UserId = request.UserId,
     SpaceId = request.SpaceId
   };
 
@@ -66,14 +73,14 @@ app.MapPost("/api/bookings", async (CreateBookingRequest request, AppDbContext d
   await db.SaveChangesAsync();
 
   var response = new BookingResponse(
-    Id:        booking.Id,
-    UserId:    user.Id,
-    UserName:  user.Name,
-    SpaceId:   space.Id,
+    Id: booking.Id,
+    UserId: user.Id,
+    UserName: user.Name,
+    SpaceId: space.Id,
     SpaceType: space.Type,
     SpaceName: space.Name,
-    Start:     startUtc,
-    End:       endUtc
+    Start: startUtc,
+    End: endUtc
   );
 
 
