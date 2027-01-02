@@ -1,4 +1,3 @@
-using CoworkingBooking.Api.Models;
 using CoworkingBooking.Api.Data;
 using CoworkingBooking.Api.Dtos;
 using CoworkingBooking.Api.Services;
@@ -11,6 +10,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 

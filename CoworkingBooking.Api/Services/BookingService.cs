@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoworkingBooking.Api.Services;
 
-public class BookingService(AppDbContext db) : IBookingService
+public class BookingService(AppDbContext db, TimeProvider clock) : IBookingService
 {
     public async Task<BookingResult> CreateAsync(CreateBookingRequest request)
     {
@@ -27,7 +27,7 @@ public class BookingService(AppDbContext db) : IBookingService
             return new BookingResult(null, new BookingError(BookingErrorType.Validation, "Date of end must be after start."));
         }
 
-        if (startUtc < DateTime.UtcNow)
+        if (startUtc < clock.GetUtcNow().UtcDateTime)
         {
             return new BookingResult(null, new BookingError(BookingErrorType.Validation, "Time of start cannot be in the past."));
         }
