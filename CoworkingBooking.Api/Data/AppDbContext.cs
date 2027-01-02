@@ -21,5 +21,16 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<User>().HasData(
             new User{Id = 1, Name = "Bro", Email = "bro@gmail.com"}
         );
+
+        modelBuilder.Entity<Booking>(entity =>
+        {
+           entity.Property(b => b.Start).HasConversion(
+                v => v,
+                v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
+            entity.Property(b => b.End).HasConversion(
+                v => v,
+                v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        });
     }
 }
