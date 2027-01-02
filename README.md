@@ -1,39 +1,42 @@
 # CoworkingBooking API
 
-REST API do rezerwacji biurek i sal w przestrzeni coworkingowej.
+[Polska wersja](README.pl.md)
 
-![Scalar](docs/scalar.png)
+REST API for booking desks and meeting rooms in a coworking space.
 
-## Technologie
-.NET 11, ASP.NET Core Minimal API, Entity Framework Core, SQLite, xUnit, Scalar
+![Scalar](docs/Scalar.png)
 
-## Funkcje
-- rezerwacje z walidacją dat i stref czasowych (zapis w UTC)
-- wykrywanie kolizji terminów (409 Conflict)
-- cena liczona po stronie serwera i zapisywana z rezerwacją
+## Tech stack
+C#, .NET 11, ASP.NET Core Minimal API, Entity Framework Core, SQLite, xUnit, Scalar
 
-## Endpointy
-| Metoda | Adres | Opis |
+## Features
+- date and time zone validation (stored as UTC)
+- overlapping booking detection (409 Conflict)
+- price calculated on the server and saved with the booking
+
+## Endpoints
+| Method | URL | Description |
 |---|---|---|
-| GET | /api/spaces | lista przestrzeni |
-| POST | /api/bookings | nowa rezerwacja |
-| GET | /api/bookings/{id} | szczegóły rezerwacji |
+| GET | /api/spaces | list spaces |
+| POST | /api/bookings | create a booking |
+| GET | /api/bookings/{id} | booking details |
 
-## Uruchomienie
+## Getting started
+Requires the .NET 11 SDK.
 ```
 dotnet tool install -g dotnet-ef
 dotnet ef database update --project CoworkingBooking.Api
 dotnet run --project CoworkingBooking.Api
 ```
-Dokumentacja API: http://localhost:5121/scalar
+API reference: http://localhost:5121/scalar
 
-## Testy
+## Tests
 ```
 dotnet test
 ```
-17 testów (xUnit, SQLite w pamięci). Pokrycie linii: BookingService 100%, całe API 69%.
+17 tests (xUnit, in-memory SQLite). Line coverage: BookingService 100%, whole API 69%.
 
-## Znane ograniczenia i plany
-- dwa równoczesne żądania mogą zarezerwować ten sam termin
-- brak uwierzytelniania (`userId` przychodzi w żądaniu)
-- brak limitu długości rezerwacji
+## Known limitations
+- two simultaneous requests could book the same slot
+- no authentication (`userId` is sent in the request)
+- no maximum booking duration
